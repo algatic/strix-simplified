@@ -225,14 +225,13 @@ def _run_agent_in_thread(
         wiki_memory_instruction = ""
         if getattr(getattr(agent, "llm_config", None), "is_whitebox", False):
             wiki_memory_instruction = (
-                '\n        - White-box memory (recommended): call list_notes(category="wiki") and then '
-                "get_note(note_id=...) before substantive work (including terminal scans)"
-                "\n        - Reuse one repo wiki note where possible and avoid duplicates"
-                "\n        - Before agent_finish, call list_notes(category=\"wiki\") + get_note(note_id=...) again, then append a short scope delta via update_note (new routes/sinks, scanner results, dynamic follow-ups)"
+                "\n        - White-box: map /workspace with list_files/str_replace_editor/search_files before heavy tooling"
+                "\n        - Optional shared context: append short high-signal notes to a single markdown file under /workspace "
+                "(e.g. SCAN_MAP.md) instead of wiki/notes tools"
                 "\n        - If terminal output contains `command not found` or shell parse errors, correct and rerun before using the result"
                 "\n        - Use ASCII-only shell commands; if a command includes unexpected non-ASCII characters, rerun with a clean ASCII command"
-                "\n        - Keep AST artifacts bounded: target relevant paths and avoid whole-repo generic function dumps"
-                "\n        - Source-aware tooling is advisory: choose semgrep/AST/tree-sitter/gitleaks/trivy when relevant, do not force static steps for purely dynamic validation tasks"
+                "\n        - Keep AST/static artifacts bounded to relevant paths"
+                "\n        - Source-aware tooling is advisory: choose semgrep/AST/tree-sitter/gitleaks/trivy when relevant"
             )
 
         task_xml = f"""<agent_delegation>
@@ -256,8 +255,8 @@ def _run_agent_in_thread(
         - Use agent_finish when complete to report back to parent
         - You are a SPECIALIST for this specific task
         - You share the same container as other agents but have your own tool server instance
-        - All agents share /workspace directory and proxy history for better collaboration
-        - You can see files created by other agents and proxy traffic from previous work
+        - All agents share /workspace directory for collaboration
+        - You can see files created by other agents under /workspace
         - Build upon previous work but focus on your specific delegated task
 {wiki_memory_instruction}
     </instructions>

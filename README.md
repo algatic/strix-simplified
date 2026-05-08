@@ -234,6 +234,8 @@ export PERPLEXITY_API_KEY="your-api-key"  # for search capabilities
 export STRIX_REASONING_EFFORT="high"  # control thinking effort (default: high, quick scan: medium)
 ```
 
+**Project credentials file (optional):** copy `strix.local.example.json` to `strix.local.json` in the directory you run `strix` from (usually the repo root). It uses the same `{"env": {...}}` shape as `~/.strix/cli-config.json`. Keys match environment variable names (`STRIX_LLM`, `LLM_API_KEY`, `LLM_API_BASE`, etc.). `strix.local.json` is gitignored. After a `--config` file is applied, values from `strix.local.json` are merged on top so you can keep shared settings in `--config` and secrets locally. Override the path with `STRIX_LOCAL_CONFIG=/path/to/file.json`.
+
 > [!NOTE]
 > Strix automatically saves your configuration to `~/.strix/cli-config.json`, so you don't have to re-enter it on every run.
 

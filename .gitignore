@@ -78,6 +78,9 @@ checkpoints/
 logs/
 tensorboard/
 
+# Local LLM / API credentials (copy from strix.local.example.json)
+strix.local.json
+
 # Agent execution traces
 strix_runs/
 agent_runs/

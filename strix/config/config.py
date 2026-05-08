@@ -1,6 +1,8 @@
 import contextlib
 import json
+import logging
 import os
+import sys
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -194,6 +196,70 @@ def apply_saved_config(force: bool = False) -> dict[str, str]:
 
 def save_current_config() -> bool:
     return Config.save_current()
+
+
+def _strix_local_credentials_path() -> Path:
+    override = (os.getenv("STRIX_LOCAL_CONFIG") or "").strip()
+    if override:
+        return Path(override).expanduser()
+    return Path.cwd() / "strix.local.json"
+
+
+def apply_strix_local_credentials() -> None:
+    """Load credentials from ``strix.local.json`` (or ``STRIX_LOCAL_CONFIG`` path).
+
+    Same schema as ``~/.strix/cli-config.json``: ``{"env": {"STRIX_LLM": "...", ...}}``.
+
+    Only keys listed in ``Config.tracked_vars()`` are applied. Unknown keys are logged
+    and skipped. Non-string values are skipped.
+
+    Runs after ``--config`` processing so you can keep team defaults in ``--config`` and
+    personal secrets in a gitignored ``strix.local.json``.
+
+    If the file is missing, this is a no-op. If the file exists but is invalid JSON or
+    lacks an ``env`` object, the process exits with an error message.
+    """
+    path = _strix_local_credentials_path()
+    if not path.is_file():
+        return
+
+    logger = logging.getLogger(__name__)
+    try:
+        raw = path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except json.JSONDecodeError as e:
+        print(f"strix: invalid JSON in {path}: {e}", file=sys.stderr)
+        raise SystemExit(1) from e
+    except OSError as e:
+        print(f"strix: could not read {path}: {e}", file=sys.stderr)
+        raise SystemExit(1) from e
+
+    if not isinstance(data, dict):
+        print(f"strix: {path} must contain a JSON object", file=sys.stderr)
+        raise SystemExit(1)
+
+    env_block = data.get("env")
+    if not isinstance(env_block, dict):
+        print(f"strix: {path} must have an 'env' object (same as cli-config.json)", file=sys.stderr)
+        raise SystemExit(1)
+
+    tracked = set(Config.tracked_vars())
+    for key, value in env_block.items():
+        if not isinstance(key, str):
+            continue
+        var_name = key.upper()
+        if var_name not in tracked:
+            logger.warning("Ignoring unknown env key in %s: %s", path, key)
+            continue
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            logger.warning("Ignoring non-string env value in %s for key %s", path, key)
+            continue
+        if value.strip() == "":
+            os.environ.pop(var_name, None)
+        else:
+            os.environ[var_name] = value
 
 
 def resolve_llm_config() -> tuple[str | None, str | None, str | None]:

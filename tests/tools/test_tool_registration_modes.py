@@ -50,7 +50,7 @@ def test_sandbox_registers_sandbox_tools_but_not_non_sandbox_tools(
 
     assert "terminal_execute" in names
     assert "python_action" in names
-    assert "list_requests" in names
+    assert "str_replace_editor" in names
     assert "create_agent" not in names
     assert "finish_scan" not in names
     assert "load_skill" not in names

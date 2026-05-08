@@ -15,11 +15,11 @@ Increase white-box coverage by combining source-aware triage with dynamic valida
 
 1. Build a quick source map before deep exploitation, including at least one AST-structural pass (`sg` or `tree-sitter`) scoped to relevant paths.
    - For `sg` baseline, derive `sg-targets.txt` from `semgrep.json` scope first (`paths.scanned`, fallback to unique `results[].path`) and run `xargs ... sg run` on that list.
-   - Only fall back to path heuristics when semgrep scope is unavailable, and record the fallback reason in the repo wiki.
+   - Only fall back to path heuristics when semgrep scope is unavailable, and record the fallback reason in `/workspace/SCAN_MAP.md` (or similar) if useful.
 2. Run first-pass static triage to rank high-risk paths.
 3. Use triage outputs to prioritize dynamic PoC validation.
 4. Keep findings evidence-driven: no report without validation.
-5. Keep shared wiki memory current so all agents can reuse context.
+5. Keep a short living map in `/workspace` (e.g. `SCAN_MAP.md`) so agents can reuse the same high-signal context without wiki/notes tools.
 
 ## Source-Aware Triage Stack
 
@@ -34,7 +34,7 @@ Coverage target per repository:
 - one AST structural pass (`sg` and/or `tree-sitter`)
 - one secrets pass (`gitleaks` and/or `trufflehog`)
 - one `trivy fs` pass
-- if any part is skipped, log the reason in the shared wiki note
+- if any part is skipped, log the reason in `/workspace/SCAN_MAP.md` (or the team's chosen shared file)
 
 ## Agent Delegation Guidance
 
@@ -42,16 +42,14 @@ Coverage target per repository:
 - For source-heavy subtasks, prefer creating child agents with `source_aware_sast` skill.
 - Use source findings to shape payloads and endpoint selection for dynamic testing.
 
-## Wiki Note Requirement (Source Map)
+## Shared source map (filesystem)
 
-When source is present, maintain one wiki note per repository and keep it current.
+When source is present, maintain **one** concise markdown map per repo under `/workspace` (e.g. `SCAN_MAP.md`) and append small deltas instead of duplicating long logs.
 
 Operational rules:
-- At task start, call `list_notes` with `category=wiki`, then read the selected wiki with `get_note(note_id=...)`.
-- If no repo wiki exists, create one with `create_note` and `category=wiki`.
-- Update the same wiki via `update_note`; avoid creating duplicate wiki notes for the same repo.
-- Child agents should read wiki notes first via `get_note`, then extend with new evidence from their scope.
-- Before calling `agent_finish`, each source-focused child agent should append a short delta update to the shared repo wiki (scanner outputs, route/sink map deltas, dynamic follow-ups).
+- At task start, read the map if it exists (`str_replace_editor` view or `terminal_execute`); create it if missing.
+- Child agents should read the map before substantive work, then append high-signal deltas (routes/sinks, scanner summaries, follow-ups).
+- Before `agent_finish`, append a short delta if your work changed the attack-surface picture.
 
 Recommended sections:
 - Architecture overview

@@ -18,7 +18,12 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
-from strix.config import Config, apply_saved_config, save_current_config
+from strix.config import (
+    Config,
+    apply_saved_config,
+    apply_strix_local_credentials,
+    save_current_config,
+)
 from strix.config.config import resolve_llm_config
 from strix.llm.utils import resolve_strix_model
 
@@ -552,6 +557,8 @@ def main() -> None:  # noqa: PLR0912, PLR0915
 
     if args.config:
         apply_config_override(args.config)
+
+    apply_strix_local_credentials()
 
     check_docker_installed()
     pull_docker_image()
