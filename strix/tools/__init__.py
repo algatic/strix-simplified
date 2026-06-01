@@ -24,6 +24,7 @@ from .registry import (
 from .reporting import *  # noqa: F403
 from .terminal import *  # noqa: F403
 from .thinking import *  # noqa: F403
+from .web_search import *  # noqa: F403  # used by cve_pipeline enrichment
 
 
 __all__ = [

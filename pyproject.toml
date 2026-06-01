@@ -50,6 +50,7 @@ dependencies = [
 
 [project.scripts]
 strix = "strix.interface.main:main"
+strix-cve = "strix.cve_pipeline.cli:main"
 
 [project.optional-dependencies]
 vertex = ["google-cloud-aiplatform>=1.38"]

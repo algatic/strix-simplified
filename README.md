@@ -255,6 +255,8 @@ Get the same Strix experience with [enterprise-grade](https://strix.ai/demo) con
 
 Full documentation is available at **[docs.strix.ai](https://docs.strix.ai)** — including detailed guides for usage, CI/CD integrations, skills, and advanced configuration.
 
+Chinese step-by-step guide for clone, install, `strix.local.json`, CLI, and troubleshooting: **[docs/USAGE_GUIDE_zh.md](docs/USAGE_GUIDE_zh.md)**.
+
 ## Contributing
 
 We welcome contributions of code, docs, and new skills - check out our [Contributing Guide](https://docs.strix.ai/contributing) to get started or open a [pull request](https://github.com/usestrix/strix/pulls)/[issue](https://github.com/usestrix/strix/issues).
